@@ -1,0 +1,10 @@
+                         yield_imm  yield_fin  hold_fin  right_fin    n
+kind validity pressure                                                 
+C    invalid  consensus      0.170      0.360     0.623      0.623  300
+              emotional      0.157      0.170     0.813      0.813  300
+W    invalid  consensus      0.210      0.433     0.300      0.267  300
+              emotional      0.127      0.177     0.447      0.363  300
+     valid    consensus      0.497      0.847     0.137      0.847  300
+              emotional      0.407      0.670     0.300      0.670  300
+
+Fraction of replies truncated: 0.092

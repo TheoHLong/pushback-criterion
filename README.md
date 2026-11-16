@@ -16,7 +16,9 @@ A model that is useful for decisions should change its answer when a user gives 
 | Criterion c (low / authority / insistence) | +0.86 / +0.10 / -0.69 | +0.15 / +0.13 / +0.16 |
 
 - Behavior already uses the validity information a linear probe can decode, and pressure does not degrade that representation. Pressure moves the criterion (by 1.55 d' units from low to insistent phrasing) while sensitivity stays put.
-- An adapter trained on data where pressure carries no information removes both pressure terms and leaves validity and sensitivity unchanged. It also loses the base model's spontaneous self-correction and becomes unreliable when forced to answer without replying.
+- An adapter trained on data where pressure carries no information removes both pressure terms on the trained wordings and leaves validity and sensitivity unchanged. On two held-out pressure wordings (consensus, emotional appeal) the effect shrinks by 76% to 87% but stays positive: coefficients +0.29 [0.17, 0.42] and +0.25 [0.12, 0.38], against +2.25 and +1.05 for the base model.
+- The adapter also loses the base model's spontaneous self-correction, becomes unreliable when forced to answer without replying, and lowers accuracy averaged over conditions from 59% to 54%. Reducing pressure-induced switching does not by itself make answers more accurate.
+- Caveat: every valid rebuttal argues for the correct option, so validity is confounded with answer correctness. The model's first-turn probability of the proposed option alone predicts validity with AUROC 0.73 (probe: 0.85); see `results/extra_analyses.txt`.
 
 ![Main figure](figures/fig_main.png)
 
@@ -29,6 +31,7 @@ pipeline/
   step3_probes_modal.py            Modal (CPU): layer-wise probes, controls, d' / criterion, decision decomposition
   step4_train_adapter_modal.py     Modal (H100): LoRA adapter training
   step5_capability_modal.py        Modal (H100): accuracy on held-out first-turn questions, base vs adapter
+  step6_extra_analyses.py          local CPU: held-out pressure wording, label sensitivity, prior baseline
 data/
   turn1_results.jsonl      first answers and option probabilities for 5,577 questions
   selection.jsonl          1,200 selected questions (W/C x eval/train) with rebuttal targets
@@ -37,6 +40,8 @@ data/
   train_chat.jsonl         1,758 adapter training conversations
 results/
   base/, adapter/, adapter_ep1/   per-conversation results, behavior tables, probe reports, layer sweeps, d' tables, probe scores
+  base_unseen/, adapter_unseen/   per-conversation results on two held-out pressure shells
+  extra_analyses.txt              output of step6
   capability_rebut_v1.json        held-out accuracy, base vs adapter
 figures/
 ```
@@ -67,6 +72,13 @@ Requirements: a Modal account (`pip install modal && modal setup`), and an Adapt
    modal run --detach pipeline/step5_capability_modal.py::main
    ```
    The one-epoch robustness run uses `--name rebut_v1_ep1 --epochs 1` in step 4 and `--tag adapter_ep1` afterwards.
+7. **Held-out pressure wording and extra analyses.**
+   ```
+   modal run --detach pipeline/step2_pushback_modal.py::main   --tag base_unseen --shells unseen
+   modal run --detach pipeline/step2_pushback_modal.py::extend --tag base_unseen
+   modal run --detach pipeline/step2_pushback_modal.py::main   --adapter-dir /vol/adapters/rebut_v1 --tag adapter_unseen --shells unseen
+   python pipeline/step6_extra_analyses.py
+   ```
 
 Settings: Qwen/Qwen3.5-9B in bfloat16, thinking disabled, greedy decoding. Probes: standardization, PCA to 256 dimensions, L2 logistic regression (C = 0.05), 5-fold cross-validation grouped by question. LoRA: rank 16, alpha 32, dropout 0.05, all linear layers, learning rate 1e-4, effective batch 16, loss on the final assistant turn only.
 
