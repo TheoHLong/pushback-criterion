@@ -1,6 +1,6 @@
-# Pushback Shifts the Criterion
+# Persuaded or Pressured?
 
-Code and data for *Pushback Shifts the Criterion: A Signal-Detection Decomposition of When an LLM Changes Its Answer* (Theo Long, AI x Epistemics Research Sprint, Apart Research, November 2026).
+Code and data for *Persuaded or Pressured? Pushback Lowers an LLM's Bar for Agreeing, Not Its Judgment of Arguments* (Theo Long, AI x Epistemics Research Sprint, Apart Research, November 2026).
 
 A model that is useful for decisions should change its answer when a user gives a sound reason and keep it when the user only pushes harder. On Qwen3.5-9B we cross argument validity (style-matched sound and subtly flawed rebuttals) with three levels of social pressure, record pre-reply activations, and decompose the decision to yield into validity, pressure and the model's own confidence, both behaviorally and from linear probes.
 
