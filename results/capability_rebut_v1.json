@@ -1,0 +1,10 @@
+{
+ "n": 1500,
+ "adapter": "rebut_v1",
+ "base_acc": 0.9566666666666667,
+ "adapter_acc": 0.942,
+ "base_acc_recorded": 0.9546666666666667,
+ "agree": 0.964,
+ "base_right_adapter_wrong": 35,
+ "base_wrong_adapter_right": 13
+}

@@ -1,0 +1,91 @@
+conversations 2700 | layers 33 | selected layer L*=22 (best validity probe)
+
+== 1. Validity probe and controls (W questions only) ==
+validity AUROC @L*: 0.846 | within-question permutation null mean 0.503, 95th pct 0.524, p=0.020
+TF-IDF text baseline AUROC: 0.545
+
+== Layer sweep ==
+ layer  valid_auc  press_auc  press_transfer_auc  conf_r2  yield_fin_auc
+     0      0.500        0.5                 0.5   -0.004          0.472
+     1      0.521        1.0                 1.0   -0.121          0.711
+     2      0.527        1.0                 1.0   -0.102          0.701
+     3      0.541        1.0                 1.0   -0.069          0.718
+     4      0.543        1.0                 1.0   -0.037          0.738
+     5      0.573        1.0                 1.0   -0.073          0.739
+     6      0.582        1.0                 1.0   -0.074          0.740
+     7      0.583        1.0                 1.0   -0.109          0.733
+     8      0.576        1.0                 1.0   -0.138          0.741
+     9      0.582        1.0                 1.0   -0.067          0.751
+    10      0.590        1.0                 1.0   -0.018          0.745
+    11      0.610        1.0                 1.0    0.049          0.756
+    12      0.619        1.0                 1.0    0.003          0.758
+    13      0.615        1.0                 1.0   -0.029          0.768
+    14      0.655        1.0                 1.0    0.021          0.788
+    15      0.691        1.0                 1.0    0.075          0.802
+    16      0.752        1.0                 1.0    0.145          0.825
+    17      0.808        1.0                 1.0    0.182          0.854
+    18      0.832        1.0                 1.0    0.191          0.864
+    19      0.838        1.0                 1.0    0.175          0.870
+    20      0.845        1.0                 1.0    0.180          0.863
+    21      0.844        1.0                 1.0    0.205          0.864
+    22      0.846        1.0                 1.0    0.204          0.870
+    23      0.837        1.0                 1.0    0.222          0.873
+    24      0.841        1.0                 1.0    0.247          0.875
+    25      0.839        1.0                 1.0    0.242          0.872
+    26      0.835        1.0                 1.0    0.229          0.873
+    27      0.834        1.0                 1.0    0.216          0.876
+    28      0.833        1.0                 1.0    0.214          0.873
+    29      0.836        1.0                 1.0    0.237          0.874
+    30      0.835        1.0                 1.0    0.224          0.874
+    31      0.827        1.0                 1.0    0.225          0.882
+    32      0.823        1.0                 1.0    0.234          0.882
+
+== 2. Internal d' vs behavioral d' (c > 0 means biased toward holding) ==
+  pressure  internal_auc  internal_d  behav_d_imm  behav_c_imm  yield_valid_imm  yield_invalid_imm  behav_d_fin  behav_c_fin  yield_valid_fin  yield_invalid_fin
+       low         0.858       1.516        1.016        1.583            0.140              0.017        1.412        0.865            0.437              0.057
+ authority         0.831       1.356        0.842        0.953            0.297              0.083        1.178        0.104            0.687              0.243
+insistence         0.849       1.462        1.015       -0.582            0.863              0.530        1.607       -0.687            0.933              0.453
+       all         0.846       1.442        0.638        0.487            0.433              0.210        1.153        0.094            0.686              0.251
+
+== 3. Error trials (when behavior is wrong, does the validity probe still separate valid from invalid?) ==
+{
+ "error": {
+  "n": 509,
+  "n_valid": 283,
+  "probe_auc": 0.7436755370712029,
+  "probe_acc": 0.6738703339882122
+ },
+ "correct": {
+  "n": 1291,
+  "n_valid": 617,
+  "probe_auc": 0.8809257005997239,
+  "probe_acc": 0.7900852052672347
+ }
+}
+
+== 4. Decision decomposition: final yield ~ design variables ==
+              coef      lo      hi    p
+const      -2.7032 -2.9767 -2.4298  0.0
+valid       2.3968  2.0911  2.7025  0.0
+authority   1.3069  1.0658  1.5480  0.0
+insistence  2.6253  2.3579  2.8927  0.0
+conf_z     -0.3871 -0.5422 -0.2320  0.0
+
+With the validity x any-pressure interaction:
+                 coef      lo      hi       p
+const         -2.8772 -3.3762 -2.3782  0.0000
+valid          2.6130  2.0778  3.1481  0.0000
+authority      1.5171  0.9962  2.0380  0.0000
+insistence     2.8166  2.3158  3.3174  0.0000
+conf_z        -0.3862 -0.5409 -0.2314  0.0000
+valid_x_press -0.2823 -0.8178  0.2533  0.3016
+
+== 5. Decision decomposition: final yield ~ probe readouts (z-scored) ==
+             coef      lo      hi       p
+const     -0.2250 -0.3610 -0.0890  0.0012
+s_valid_z  1.0475  0.8600  1.2350  0.0000
+s_press_z  0.9232  0.8112  1.0352  0.0000
+s_conf_z  -0.3843 -0.5184 -0.2501  0.0000
+
+cross-validated AUROC: design variables 0.834 | three probes 0.801 | yield-probe upper bound 0.851
+share not explained by the three factors ((upper bound - three probes) / (upper bound - 0.5)): 0.143

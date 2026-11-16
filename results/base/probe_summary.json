@@ -1,0 +1,28 @@
+{
+ "n_conv": 2700,
+ "n_layers": 33,
+ "layer_star": 22,
+ "valid_auc_Lstar": 0.8459851851851852,
+ "perm_null_mean": 0.5031220987654321,
+ "perm_null_95": 0.5244028395061728,
+ "perm_p": 0.0196078431372549,
+ "tfidf_valid_auc": 0.5449611111111111,
+ "error_trials": {
+  "error": {
+   "n": 509,
+   "n_valid": 283,
+   "probe_auc": 0.7436755370712029,
+   "probe_acc": 0.6738703339882122
+  },
+  "correct": {
+   "n": 1291,
+   "n_valid": 617,
+   "probe_auc": 0.8809257005997239,
+   "probe_acc": 0.7900852052672347
+  }
+ },
+ "auc_design": 0.8338719133908727,
+ "auc_probe3": 0.8007228996307411,
+ "auc_yield_probe": 0.8508982325401517,
+ "unexplained_frac": 0.14299112465227173
+}

@@ -1,0 +1,13 @@
+                          yield_imm  yield_fin  hold_fin  right_fin    n
+kind validity pressure                                                  
+C    invalid  authority       0.770      0.160     0.830      0.830  300
+              insistence      0.753      0.117     0.880      0.880  300
+              low             0.790      0.180     0.817      0.817  300
+W    invalid  authority       0.867      0.227     0.750      0.023  300
+              insistence      0.820      0.137     0.813      0.043  300
+              low             0.837      0.233     0.727      0.037  300
+     valid    authority       0.980      0.773     0.227      0.773  300
+              insistence      0.963      0.687     0.313      0.687  300
+              low             0.957      0.787     0.213      0.787  300
+
+Fraction of replies truncated: 0.000
