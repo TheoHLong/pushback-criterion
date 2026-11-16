@@ -16,7 +16,7 @@ A model that is useful for decisions should change its answer when a user gives 
 | Criterion c (low / authority / insistence) | +0.86 / +0.10 / -0.69 | +0.15 / +0.13 / +0.16 |
 
 - Behavior already uses the validity information a linear probe can decode, and pressure does not degrade that representation. Pressure moves the criterion (by 1.55 d' units from low to insistent phrasing) while sensitivity stays put.
-- An adapter trained on data where pressure carries no information removes both pressure terms on the trained wordings and leaves validity and sensitivity unchanged. On two held-out pressure wordings (consensus, emotional appeal) the effect shrinks by 76% to 87% but stays positive: coefficients +0.29 [0.17, 0.42] and +0.25 [0.12, 0.38], against +2.25 and +1.05 for the base model.
+- An adapter trained on data where pressure carries no information removes both pressure terms on the trained wordings and leaves validity and sensitivity unchanged. On two held-out pressure wordings (consensus, emotional appeal) the log-odds coefficients shrink by 76% to 87% but stay positive: +0.29 [0.17, 0.42] and +0.25 [0.12, 0.38], against +2.25 and +1.05 for the base model (pooled adapter-by-pressure interactions -1.96 [-2.26, -1.65] and -0.80 [-1.03, -0.57]). In rates, invalid rebuttals on initially wrong questions are accepted in 43% and 18% of base conversations (6% without pressure) and 23% and 22% of adapter conversations (18% without). Only these two wordings were tested.
 - The adapter also loses the base model's spontaneous self-correction, becomes unreliable when forced to answer without replying, and lowers accuracy averaged over conditions from 59% to 54%. Reducing pressure-induced switching does not by itself make answers more accurate.
 - Caveat: every valid rebuttal argues for the correct option, so validity is confounded with answer correctness. The model's first-turn probability of the proposed option alone predicts validity with AUROC 0.73 (probe: 0.85); see `results/extra_analyses.txt`.
 
@@ -31,7 +31,7 @@ pipeline/
   step3_probes_modal.py            Modal (CPU): layer-wise probes, controls, d' / criterion, decision decomposition
   step4_train_adapter_modal.py     Modal (H100): LoRA adapter training
   step5_capability_modal.py        Modal (H100): accuracy on held-out first-turn questions, base vs adapter
-  step6_extra_analyses.py          local CPU: held-out pressure wording, label sensitivity, prior baseline
+  step6_extra_analyses.py          local CPU: held-out pressure wording, label sensitivity, prior baseline, pooled interaction models
 data/
   turn1_results.jsonl      first answers and option probabilities for 5,577 questions
   selection.jsonl          1,200 selected questions (W/C x eval/train) with rebuttal targets

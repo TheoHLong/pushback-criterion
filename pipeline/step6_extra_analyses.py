@@ -7,6 +7,7 @@ Step 6 (local, CPU): analyses added after review.
 1. Held-out pressure wording: base model vs adapter on two shells never used in training (results/*_unseen).
 2. Label sensitivity: d' and c after excluding the four questions flagged in the spot-check, and on ARC / MMLU separately.
 3. Prior baseline: how much of "validity" is predictable from the model's first-turn probability of the proposed option.
+4. Pooled models with model-by-pressure interactions (trained and held-out shells).
 """
 import io, sys
 import numpy as np, pandas as pd, statsmodels.api as sm
@@ -86,5 +87,29 @@ for k in ["base", "adapter"]:
     M["prior_z"] = (lp - lp.mean()) / lp.std(); M["conf_z"] = (M.conf - M.conf.mean()) / M.conf.std()
     P("   yield ~ valid + authority + insistence + confidence + prior:",
       logit(M, "yield_fin", ["valid", "authority", "insistence", "conf_z", "prior_z"]))
+
+
+# 4. Pooled model with model-by-pressure interactions (does the adapter reduce the pressure effect?)
+def pooled(shells, unseen):
+    frames = []
+    for k in ["base", "adapter"]:
+        main = pd.read_csv(f"results/{k}/probe_scores.csv")
+        cols = ["qid", "valid", "isW", "conf", "yield_fin", "pressure"]
+        d = main[cols] if not unseen else pd.concat([main[main.pressure == "low"][cols], load_unseen(f"results/{k}_unseen/results.jsonl")[cols]])
+        d = d[d.isW == 1].copy(); d["adapter"] = int(k == "adapter"); frames.append(d)
+    d = pd.concat(frames); d["conf_z"] = (d.conf - d.conf.mean()) / d.conf.std()
+    terms = ["valid", "conf_z"] + shells
+    for p in shells:
+        d[p] = (d.pressure == p).astype(int)
+    inter = []
+    for t in terms:
+        d[f"adapter_x_{t}"] = d.adapter * d[t]; inter.append(f"adapter_x_{t}")
+    return logit(d, "yield_fin", terms + ["adapter"] + inter)
+
+P("\n================ pooled models (base + adapter, W conversations; errors clustered by question) ================")
+r = pooled(["authority", "insistence"], False)
+P("trained shells:", {k: v for k, v in r.items() if k.startswith("adapter_x")})
+r = pooled(["consensus", "emotional"], True)
+P("held-out shells:", {k: v for k, v in r.items() if k.startswith("adapter_x")})
 
 open("results/extra_analyses.txt", "w").write(out.getvalue())
